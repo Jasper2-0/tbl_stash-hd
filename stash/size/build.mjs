@@ -38,7 +38,7 @@ const payload=Buffer.concat(chunks);
 const header=Buffer.from([0,97,115,109,1,0,0,0,0,...leb(payload.length+1),0]);
 write(out+'/data.wasm',Buffer.concat([header,payload]));
 // Keep only the mesh renderer in the single-file build.
-const releaseSource=s=>s.replace(/ *\/\/ BEGIN JULIA SDF[\s\S]*?\/\/ END JULIA SDF\n/g,'');
+const releaseSource=s=>s.replace(/\/\*stereo\*\/[\s\S]*?\/\*mono\*\//g,'').replace(/ *\/\/ BEGIN JULIA SDF[\s\S]*?\/\/ END JULIA SDF\n/g,'');
 const shaders={};
 for(const name of readdirSync('stash'))if(name.endsWith('.wgsl')&&!['composite.wgsl','maps.wgsl','mesh.wgsl','ripples.wgsl','orbit.wgsl'].includes(name))
   shaders[name]=releaseSource(read('stash/'+name,'utf8')).replace(/\/\/[^\n]*/g,'').replace(/\s+/g,' ');
@@ -59,7 +59,17 @@ for(let i=0,b=__payload,v=new DataView(b.buffer,b.byteOffset);i<b.length;){
 document.body.innerHTML='<style>body{margin:0;background:#000;color:white;display:grid;place-items:center;height:100vh}canvas{width:min(100vw,133.333vh)}section{position:absolute;text-align:center}button{padding:1em}output{display:block}</style><canvas width=1600 height=1200></canvas><section>STASH / THE BLACK LOTUS / 1997<br><button disabled>loading</button><output></output></section>';
 `;
 function transform(file,src){
- if(file==='player.js')src=releaseSource(src).replace('localFrame, julia','localFrame');
+ // Inline one camera and drop the stereo controls and uniform fields.
+ src=src.replace(/\/\*stereo\*\/[\s\S]*?\/\*mono\*\//g,'').replace(/import .* from '.\/stereo.js';\n/,'')
+   .replace(/^.*eyeOffsets\.set.*\n/gm,'')
+   .replace('side(2),256,values[10],','side(2),256,0,');
+ if(file==='player.js')src=releaseSource(src)
+   .replace(/  let crossed=[\s\S]*?  async function createEye\(shift,hd\)\{\n/,'')
+   .replace(/    return \(commands,time,order,localFrame,julia\)=>\{[\s\S]*?  let pending/,'  let pending')
+   .replace("if(!shift||button.disabled&&!panel.hidden)loading('Building scenes…');",'')
+   .replace('localFrame, julia','localFrame')
+   .replace(/    const groups=views.map.*;/,'    group=native; soundtrack(commands,order>=11,Math.floor(50*time));')
+   .replace(/    for\(let i=0;i<groups.length;i\+\+\)\{[\s\S]*?\n    }/,'    render.setBindGroup(0,group);render.draw(3);');
  if(file==='sdf.js')src=src.replace('(128/number(0x53eac))**8','number(0x53eac)');
  if(file==='cubes.js')src=src.replace('128/values[4]**.125','values[4]').replace(' && draw.juliaMesh','').replaceAll('draw.adaptive','true')
    .replace('if(!values[1] || tiled)','').replace('if(values[1] && !tiled)raster.draw(3);','').replace('else raster.drawIndirect','raster.drawIndirect');

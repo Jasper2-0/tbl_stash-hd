@@ -1,3 +1,4 @@
+import {eyeOffsets,separation} from './stereo.js';
 import {dynamicOffset} from './materials.js';
 
 // Vertex pulling lets all morph targets share a topology, including the
@@ -44,7 +45,7 @@ export async function hardwareRenderer(device,pixels,resources,materialUV,addres
   const output=bind(resolve,[[2,settings],[6,color],[7,pixels],[9,titlePixels]]);
   const buffer=(size,usage)=>device.createBuffer({size,usage:usage|GPUBufferUsage.COPY_DST});
   const profile=buffer(48,GPUBufferUsage.UNIFORM);
-  const cameras=Array.from({length:4},()=>buffer(80,GPUBufferUsage.UNIFORM));
+  const cameras=Array.from({length:4},()=>buffer(96,GPUBufferUsage.UNIFORM));
   const cache=new WeakMap(),corners=new WeakMap(),random=new WeakMap();
   const transient=buffer(65536*24,GPUBufferUsage.STORAGE);
   const surface=buffer(196608*12,GPUBufferUsage.VERTEX);
@@ -88,7 +89,8 @@ export async function hardwareRenderer(device,pixels,resources,materialUV,addres
     });
     const transform=camera.rows.flatMap((row,i)=>[...row,camera.translation[i]]);
     function uniform(index,weight,material) {
-      const data=new Float32Array(20);
+      const data=new Float32Array(24);
+      /*stereo*/data[20]=separation(pixels);/*mono*/
       data.set([...transform,camera.focal,weight,height,tick]);
       new Uint32Array(data.buffer).set(material,16);
       device.queue.writeBuffer(cameras[index],0,data);
@@ -144,5 +146,6 @@ export async function hardwareRenderer(device,pixels,resources,materialUV,addres
     if(mask)composite(post,mask);
     post.end();
   }
+  eyeOffsets.set(draw,eyeOffsets.get(pixels));
   return Object.assign(draw,resources,{color,depth,resolve:finish,segments:(meshes,scene)=>({meshes,...scene})});
 }

@@ -16,7 +16,7 @@ fn warp(p:vec2f)->vec2f {
 }
 @compute @workgroup_size(8,8)
 fn ripple(@builtin(global_invocation_id) id:vec3u) {
-  let p=(vec2f(id.xy)+.5)/vec2f(5,6)-.5;
+  let p=(vec2f(id.xy)+.5)/5.-vec2f(.5,20.5);
   let shift=params[7].x*vec2f(1,.5);
   let layer=i32(params[7].y);
   var uv=polar(p+params[0]).yx/65536.+shift;

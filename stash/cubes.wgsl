@@ -1,3 +1,4 @@
+// HD cameras use one focal scale for both axes at 1600 × 1200.
 struct Scene {
   right:vec4f, up:vec4f, forward:vec4f,
   lens:vec4f, // focal, blend, field type, light
@@ -113,7 +114,7 @@ struct Vertex {
   let w=vec4f(p,1.);
   let f=scene.lens.x;
   let z=dot(scene.forward,w)+f;
-  return Vertex(vec4f(dot(scene.right,w)*f/160.,dot(scene.up,w)*f/100.,z-16.5,z),normal);
+  return Vertex(vec4f(dot(scene.right,w)*f/160./*stereo*/+scene.shine.w*max(z-4.*f,-2.*z)/160./*mono*/,dot(scene.up,w)*f/120.,z-16.5,z),normal);
 }
 // BEGIN JULIA SDF
 fn evaluate(p:vec3f)->vec2f {
@@ -130,8 +131,8 @@ fn trace(pixel:vec2f)->vec3f {
   let u=scene.up;
   let f=scene.forward;
   let focal=scene.lens.x;
-  let eye=-(r.xyz*r.w+u.xyz*u.w+f.xyz*(f.w+focal))*scene.ranges.z;
-  let xy=pixel/vec2f(5,6)-vec2f(160,100);
+  let eye=-(r.xyz*(r.w/*stereo*/-4.*scene.shine.w/*mono*/)+u.xyz*u.w+f.xyz*(f.w+focal))*scene.ranges.z;
+  let xy=pixel/5.-vec2f(160./*stereo*/+scene.shine.w/*mono*/,120);
   let dir=normalize(r.xyz*xy.x-u.xyz*xy.y+f.xyz*focal);
   // Outside this sphere |q²+c| grows beyond the escape threshold.
   let center=-dot(eye,dir);

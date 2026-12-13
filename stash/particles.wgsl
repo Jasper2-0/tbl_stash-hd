@@ -2,7 +2,7 @@ struct Vertex { @builtin(position) position:vec4f, @location(0) uv:vec2f }
 @vertex fn vertex(@builtin(vertex_index) i:u32,@location(0) center:vec2f)->Vertex {
   let uv=vec2f(f32(i&1u),f32(i>>1u));
   let p=center+uv*vec2f(12,11);
-  return Vertex(vec4f(p*vec2f(2./320.,-2./200.)+vec2f(-1,1),0,1),uv);
+  return Vertex(vec4f((p-vec2f(160,100))/vec2f(160,-120),0,1),uv);
 }
 @group(0) @binding(0) var sprite:texture_2d<f32>;
 @group(0) @binding(1) var linear:sampler;

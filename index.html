@@ -5,13 +5,13 @@
 <title>stash — The Black Lotus (1997) · HD remaster</title>
 <meta name="description" content="Play The Black Lotus’s 1997 64K intro Stash in WebGPU, with the original XM music and a choice of HD or original graphics.">
 <meta property="og:title" content="stash — The Black Lotus · HD remaster">
-<meta property="og:image" content="https://jasper2-0.github.io/tbl_stash-hd/stash/poster.jpg?v=julia1284">
+<meta property="og:image" content="https://jasper2-0.github.io/tbl_stash-hd/stash/poster.jpg?v=julia1284-square">
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#07060b;color:#f4efff;font:14px/1.55 ui-monospace,SFMono-Regular,Menlo,monospace}
 main{height:100dvh;display:grid;place-items:center}
 canvas{width:min(100vw,133.333dvh);height:min(75vw,100dvh)}
-section:not([hidden]){position:fixed;inset:0;display:grid;justify-items:center;align-content:safe center;text-align:center;padding:24px;overflow:auto;background:radial-gradient(ellipse at center,#090611ee,#090611a8 50%,#09061144),linear-gradient(#08061188,transparent,#080611aa),url(stash/poster.jpg?v=julia1284) center/cover}
+section:not([hidden]){position:fixed;inset:0;display:grid;justify-items:center;align-content:safe center;text-align:center;padding:24px;overflow:auto;background:radial-gradient(ellipse at center,#090611ee,#090611a8 50%,#09061144),linear-gradient(#08061188,transparent,#080611aa),url(stash/poster.jpg?v=julia1284-square) center/cover}
 h1{font-size:clamp(54px,12vw,124px);letter-spacing:-.05em;line-height:.95;margin:0;font-weight:600}
 .by{font-size:clamp(16px,3vw,24px);letter-spacing:.28em;color:#c7afff;margin:6px 0 14px}
 p{margin:3px 0;color:#c7bfd4;max-width:60ch;text-wrap:balance}
@@ -27,6 +27,21 @@ kbd{color:white}
 .download{display:inline-flex;align-items:center;gap:.65em;color:#e3d6ff;text-decoration:none;padding:7px 12px;border:1px solid #aa91cc66;border-radius:3px;margin:0 0 12px;background:#100b1b66}
 .download span{font-size:11px;letter-spacing:.08em;color:#c7afff;border-left:1px solid #aa91cc66;padding-left:.8em}
 @media(max-height:520px){h1{font-size:46px}.by,button,nav,output{margin:5px 0}section:not([hidden]){padding:10px;font-size:12px}}
+.stereo-help{display:none}
+html[data-crossed] .stereo-help{display:block;color:#9df2dd;margin:12px auto 0}
+html[data-crossed] main{background:black;position:relative;--pair:min(76vw,240dvh)}
+html[data-crossed] canvas{width:var(--pair);height:auto;aspect-ratio:8/3}
+html[data-crossed] main:has(section[hidden]):not(.no-dots)::after{
+  content:"";position:absolute;pointer-events:none;top:calc(50% - var(--pair)*.1875 - 16px);
+  width:7px;height:7px;border-radius:50%;background:white;transform:translateX(calc(var(--pair)*-.25));
+  box-shadow:calc(var(--pair)*.5) 0 white
+}
+.depth-control{display:none}
+html[data-crossed] .depth-control{display:flex;align-items:center;gap:12px;position:fixed;bottom:max(10px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);background:#100b1bed;border:1px solid #aa91cc66;border-radius:20px;padding:5px 15px;font-size:13px;transition:opacity .2s}
+html[data-crossed] section:not([hidden]){padding-bottom:64px}
+.depth-control input{width:min(42vw,220px);height:26px;margin:0;cursor:pointer;accent-color:#9df2dd}
+.depth-control span{color:#9df2dd;min-width:4ch;text-align:right}
+main:has(section[hidden]) .depth-control.quiet:not(:hover,:focus-within){opacity:0}
 </style>
 <main><canvas width="1600" height="1200"></canvas>
 <section>
@@ -35,17 +50,84 @@ kbd{color:white}
 <p>code <b>Jace, Nix, Balance</b> · graphics <b>Danny, Sjaak/Trepaan</b> · music <b>Probe</b></p>
 <button disabled>loading…</button>
 <nav aria-label="Edition"><a href="?original">original</a> · <a href="?hd">HD remaster</a></nav>
+<p class="stereo-help">Gently cross your eyes until the two dots merge. Watch the middle image.</p>
+<small class="stereo-help">− / + resize pair · [ / ] depth · D toggle dots · C return · 2D opening</small>
 <small><kbd>space</kbd> start / pause · <kbd>f</kbd> fullscreen · <kbd>esc</kbd> stop</small>
 <output>Loading player…</output>
-<a class="download" href="out/tbl_stash-hd-64k.zip?v=2" download>↓ Download 64K HD edition <span>ZIP</span></a>
+<a class="download" href="out/tbl_stash-hd-64k.zip?v=3" download>↓ Download 64K HD edition <span>ZIP</span></a>
 <small>HD restoration by <b>Coat / Solar</b> · <a href="https://github.com/Jasper2-0/tbl_stash-hd">source and restoration notes</a></small>
-</section></main>
+</section>
+<label class="depth-control">Depth <input id="depth" type="range" min="0" max="12" step="0.1" value="2" aria-keyshortcuts="[ ]"><span id="amount">100%</span></label>
+</main>
 <script type="module">
 const params=new URLSearchParams(location.search);
+const root=document.documentElement;
+root.toggleAttribute('data-request-cross',params.has('cross'));
+{
+  const main=document.querySelector('main');
+  const depth=document.querySelector('#depth'),bar=depth.parentElement;
+  const initial=Number(params.get('depth')??2);
+  if(Number.isFinite(initial))depth.value=initial;
+  let timer;
+  function showDepth(){
+    if(!root.hasAttribute('data-crossed'))return;
+    bar.classList.remove('quiet');
+    clearTimeout(timer);
+    timer=setTimeout(()=>bar.classList.add('quiet'),2600);
+  }
+  function updateDepth(){
+    const text=Math.round(depth.valueAsNumber*50)+'%';
+    document.querySelector('#amount').textContent=text;
+    depth.setAttribute('aria-valuetext',text);
+    showDepth();
+  }
+  depth.oninput=updateDepth;
+  depth.onchange=()=>{
+    const url=new URL(location.href);
+    url.searchParams.set('depth',depth.value);
+    history.replaceState(null,'',url);
+  };
+  depth.addEventListener('pointerup',()=>depth.blur());
+  window.addEventListener('pointermove',showDepth);
+  window.addEventListener('pointerdown',showDepth);
+  updateDepth();
+  window.addEventListener('stereoready',showDepth);
+  let width=76;
+  window.addEventListener('keydown',e=>{
+    if(e.ctrlKey||e.altKey||e.metaKey)return;
+    if(e.code==='KeyC' || e.key.toLowerCase()==='c'){
+      if(!e.repeat){
+        root.toggleAttribute('data-request-cross');
+        window.dispatchEvent(new Event('stereorequest'));
+      }
+      return;
+    }
+    if(!root.hasAttribute('data-crossed'))return;
+    if(e.key==='['||e.key===']'){
+      e.preventDefault();
+      if(e.code==='KeyC' || e.key.toLowerCase()==='c'){
+      if(!e.repeat){
+        root.toggleAttribute('data-request-cross');
+        window.dispatchEvent(new Event('stereorequest'));
+      }
+      return;
+    }
+    if(!root.hasAttribute('data-crossed'))return;
+    if(e.key==='[')depth.stepDown();else depth.stepUp();
+      depth.dispatchEvent(new Event('input'));
+      depth.dispatchEvent(new Event('change'));
+      return;
+    }
+    if(e.code==='KeyD')main.classList.toggle('no-dots');
+    if(!['-','+','='].includes(e.key))return;
+    width=Math.min(100,Math.max(24,width+(e.key==='-'?-4:4)));
+    main.style.setProperty('--pair','min('+width+'vw,240dvh)');
+  });
+}
 const hd=params.has('hd')||(document.documentElement.hasAttribute('data-hd')&&!params.has('original'));
 document.documentElement.toggleAttribute('data-hd',hd);
 document.querySelectorAll('nav a')[Number(hd)].setAttribute('aria-current','page');
-import('./stash/player.js?v=14').catch(error=>{
+import('./stash/player.js?v=17').catch(error=>{
   const message='Could not load the player. '+error.message;
   document.querySelector('output').textContent=message;
   if(parent!==window) parent.postMessage({type:'renderer-error',message},location.origin);

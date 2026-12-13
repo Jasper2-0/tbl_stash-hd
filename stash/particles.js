@@ -1,3 +1,4 @@
+import {separation} from './stereo.js';
 // One instanced draw per particle field. Keep the unquantized history on
 // the GPU and adjust its decay for frames skipped by the playback clock.
 export async function particleField(device,pixels,kernel,program,data,maps) {
@@ -55,7 +56,7 @@ export async function particleField(device,pixels,kernel,program,data,maps) {
       if(elapsed<0||elapsed>20)encoder.clearBuffer(history);
       previous=frame;
       if(count) {
-        params.set([tick,count]);
+        params.set([tick,count/*stereo*/,separation(pixels)/*mono*/]);
         device.queue.writeBuffer(control,0,params);
         const motionPass=encoder.beginComputePass();
         motionPass.setPipeline(move);

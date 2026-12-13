@@ -7,11 +7,11 @@
 fn composite(@builtin(global_invocation_id) id:vec3u) {
   let n=id.y*1600u+id.x;
   let tick=timing.y;
-  let p=(vec2f(id.xy)+.5)/vec2f(5,6);
+  let p=(vec2f(id.xy)+.5)/5.-vec2f(160,120);
   let scale=(70000.+35000.*sin(tick*.00032))/65536.;
   let t=tick*.000383495197;
   let d=scale*vec2f(cos(t),sin(t));
-  let uv=128.+p.x*d+p.y*vec2f(-d.y,d.x)+vec2f(-160.*d.x+100.*d.y,-160.*d.x-100.*d.y);
+  let uv=128.+p.x*d+p.y*vec2f(-d.y,d.x);
   let now=textureLoad(field,vec2i(id.xy),0).r;
   let glow=min(1.,now+timing.x*history[n]);
   history[n]=glow;

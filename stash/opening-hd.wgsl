@@ -45,7 +45,7 @@ fn paintHD(@builtin(global_invocation_id) id:vec3u) {
   }
   for(var i=0;i<i32(overlay.count);i++) {
     let s=overlay.sprites[i];
-    let q=(uv-s.xy)/s.z;
+    let q=((uv-s.xy)/s.z-.5)*vec2f(1,1.2)+.5;
     if(all(q>=vec2f(0)) && all(q<vec2f(1))) {
       rgb+=filtered(q*256.,1914368u,1u);
     }

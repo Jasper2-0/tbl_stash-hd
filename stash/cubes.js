@@ -1,3 +1,4 @@
+import {separation} from './stereo.js';
 // Each crossing is encoded by its lower corner (xyz bits) and axis.
 // Pair crossings around the negative corners on checkerboard faces.
 // Both adjoining cubes then use exactly the same segments on that face.
@@ -71,6 +72,7 @@ export async function cubeRenderer(device,draw,source) {
   // Copy the uniforms in command order so the blocks share the same bindings.
   const blocks=buffer(8*112,GPUBufferUsage.COPY_SRC|GPUBufferUsage.COPY_DST);
   return (encoder,camera,values,clear)=>{
+    /*stereo*/values[10]=separation(draw);/*mono*/
     const tiled=values[1]===1 && draw.juliaMesh;
     if(tiled){
       const uniforms=new Float32Array(8*28);
@@ -78,7 +80,7 @@ export async function cubeRenderer(device,draw,source) {
         const side=bit=>i&bit?512:-512;
         uniforms.set([...camera.rows.flatMap((row,j)=>[...row,camera.translation[j]]),
           camera.focal,Number(draw.adaptive),2,values[2],values[3],128/values[4]**.125,values[5],
-          side(4),side(1),side(2),256,0,...values.slice(-4)],i*28);
+          side(4),side(1),side(2),256,values[10],...values.slice(-4)],i*28);
       }
       device.queue.writeBuffer(blocks,0,uniforms);
     }else

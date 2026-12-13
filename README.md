@@ -11,7 +11,7 @@ directory with `python3 -m http.server 8000` and open http://localhost:8000/.
 
 ## 64K HD edition
 
-[Download the ZIP](https://jasper2-0.github.io/tbl_stash-hd/out/tbl_stash-hd-64k.zip?v=2)
+[Download the ZIP](https://jasper2-0.github.io/tbl_stash-hd/out/tbl_stash-hd-64k.zip?v=3)
 and extract it. Serve the folder on localhost using the command above.
 The self-contained HTML includes the HD graphics and synthesizes both XM
 tracks at startup. The ZIP also includes instructions and license notices.
@@ -20,7 +20,7 @@ The [build sources](stash/size/) use Mashi 0.1.4.
 ## Restoration notes
 
 The original mode reconstructs the 320×200 RGB565 display. The HD mode
-renders at 1600×1200 and generates 2048² materials on the GPU. It uses
+renders at 1600×1200 with square-pixel 3D projection and generates 2048² materials on the GPU. It uses
 GPU marching cubes for the morphs and denser parametric meshes for the
 knots and petals. Inspired by Nix’s original on-demand sampling, the Julia
 renderer skips empty regions while retaining 256 cells per axis at the surface. The poster shows

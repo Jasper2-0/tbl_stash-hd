@@ -17,7 +17,7 @@ fn stamp(@builtin(global_invocation_id) id:vec3u) {
   let scale=vec2f(5,6);
   let xy=vec2u(p*scale)+id.xy;
   if(any(xy>=vec2u(1600,1200))){return;}
-  let local=(vec2f(xy)+.5)/scale-p;
+  let local=(vec2f(xy)+.5-p*scale)/5.;
   let center=2.5+select(-1.,1.,(timing.x&128u)!=0u)*cos((local.y-6.)*.81);
   let head=length(local-3.)-3.1;
   let tail=max(abs(local.x-center)-1.,abs(local.y-8.5)-4.5);

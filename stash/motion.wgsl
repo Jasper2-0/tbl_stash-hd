@@ -30,8 +30,7 @@ fn burst() {
     if(x<=-161.||x>=148.){continue;}
     let y=f32(i32(random[k+1u])>>13u)/z;
     k+=2u;
-    if(y<=-101.||y>=92.){continue;}
-    positions[i]=vec2f(x+160.,y+100.);
+    positions[i]=vec2f(x+160./*stereo*/+control.time.z*(1.-2048./z)/*mono*/,y+100.);
   }
 }
 
@@ -47,8 +46,8 @@ fn pulse(@builtin(global_invocation_id) id:vec3u) {
   let y=(b.x+b.y*sin(theta*b.z))*cos(phi);
   let t=-f32(id.x%49u)*(6.28318530718/49.);
   let p=rotate(control.time.x*control.velocity.xyz,vec3f(r*cos(t),y,r*sin(t)));
-  let uv=vec2f(160,100)+p.xy*160./(p.z+160.);
-  let visible=p.z<0. && all(uv>=vec2f(0)) && all(uv<=vec2f(310,187));
+  let uv=vec2f(160,100)+p.xy*160./(p.z+160.)/*stereo*/+vec2f(control.time.z*max(-2.,1.-160./(p.z+160.)),0)/*mono*/;
+  let visible=p.z<0.;
   positions[id.x]=select(vec2f(-100),uv,visible);
 }
 
@@ -60,8 +59,8 @@ fn orbit(@builtin(global_invocation_id) id:vec3u) {
   let t=control.time.x-j*13.;
   let v=bitcast<vec3f>(vec3u(random[i+1u],random[i],random[i+2u]));
   let p=rotate(t*vec3f(.0005,.00133,.00091),v*(50.+1.7*j));
-  let offset=p.xy*vec2f(270,216)/(p.z+270.);
-  let uv=vec2f(160,100)+offset;
-  let visible=all(uv>=vec2f(0)) && all(uv<=vec2f(307,186)) && (p.z<1.5 || dot(offset,offset)>=2500.);
+  let offset=p.xy*270./(p.z+270.);
+  let uv=vec2f(160,100)+offset/*stereo*/+vec2f(control.time.z*max(-2.,1.-270./(p.z+270.)),0)/*mono*/;
+  let visible=(p.z<1.5 || dot(offset,offset)>=2500.);
   positions[id.x]=select(vec2f(-100),uv,visible);
 }

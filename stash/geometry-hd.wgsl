@@ -1,7 +1,9 @@
+// HD cameras use one focal scale for both axes at 1600 × 1200.
 struct Camera {
   right:vec4f, up:vec4f, forward:vec4f,
   lens:vec4f, // focal length, morph amount, elevation, tick
   material:vec4u, // address, use normal UVs, move with camera, particle program
+  /*stereo*/shift:f32,/*mono*/
 }
 @group(0) @binding(0) var<uniform> camera:Camera;
 @group(0) @binding(1) var<storage,read> maps:array<u32>;
@@ -14,7 +16,7 @@ fn project(p:vec3f)->vec4f {
   let world=vec4f(p,1.);
   let f=camera.lens.x;
   let z=dot(camera.forward,world)+f;
-  return vec4f(dot(camera.right,world)*f/160.,dot(camera.up,world)*f/100.,z-16.5,z);
+  return vec4f(dot(camera.right,world)*f/160./*stereo*/+camera.shift*max(z-4.*f,-2.*z)/160./*mono*/,dot(camera.up,world)*f/120.,z-16.5,z);
 }
 struct Vertex {
   @builtin(position) clip:vec4f,
@@ -60,7 +62,7 @@ fn seed(i:u32)->f32 {return f32(seeds[i]>>18u);}
   }
   var clip=project(p);
   let uv=vec2f(f32(i&1u),f32(i>>1u));
-  clip=vec4f(clip.xy+uv*vec2f(4./160.,-4./100.)*clip.w,clip.zw);
+  clip=vec4f(clip.xy+uv*vec2f(4./160.,-4./120.)*clip.w,clip.zw);
   return Drop(clip,2.*uv-1.);
 }
 @fragment fn sparkle(in:Drop)->@location(0) vec4f {
@@ -127,8 +129,8 @@ fn resolve(@builtin(global_invocation_id) id:vec3u) {
   let u=camera.up;
   let f=camera.forward;
   let focal=camera.lens.x;
-  let eye=-(r.xyz*r.w+u.xyz*u.w+f.xyz*(f.w+focal));
-  let p=pixel.xy/vec2f(5,6)-vec2f(160,100);
+  let eye=-(r.xyz*(r.w/*stereo*/-4.*camera.shift/*mono*/)+u.xyz*u.w+f.xyz*(f.w+focal));
+  let p=pixel.xy/5.-vec2f(160./*stereo*/+camera.shift/*mono*/,120);
   let ray=normalize(r.xyz*p.x-u.xyz*p.y+f.xyz*focal);
   let radius=camera.lens.y;
   let b=dot(eye,ray);
@@ -181,8 +183,8 @@ fn basinStep(pos:vec3f,ray:vec3f)->f32 {
   let u=camera.up;
   let f=camera.forward;
   let focal=camera.lens.x;
-  let eye=-(r.xyz*r.w+u.xyz*u.w+f.xyz*(f.w+focal));
-  let p=pixel.xy/vec2f(5,6)-vec2f(160,100);
+  let eye=-(r.xyz*(r.w/*stereo*/-4.*camera.shift/*mono*/)+u.xyz*u.w+f.xyz*(f.w+focal));
+  let p=pixel.xy/5.-vec2f(160./*stereo*/+camera.shift/*mono*/,120);
   let ray=normalize(r.xyz*p.x-u.xyz*p.y+f.xyz*focal);
   let tunnel=camera.material.w==1u;
   let axial=dot(ray,f.xyz);
