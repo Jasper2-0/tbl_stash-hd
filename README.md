@@ -9,6 +9,14 @@ Use a WebGPU browser on HTTPS or localhost. Press Space to start with sound
 or pause, F for fullscreen and Escape to stop. To run locally, serve this
 directory with `python3 -m http.server 8000` and open http://localhost:8000/.
 
+## 64K HD edition
+
+[Download the ZIP](https://jasper2-0.github.io/tbl_stash-hd/out/tbl_stash-hd-64k.zip)
+and extract it. Serve the folder on localhost using the command above.
+The self-contained HTML includes the HD graphics and synthesizes both XM
+tracks at startup. The ZIP also includes instructions and license notices.
+The [build sources](stash/size/) use Mashi 0.1.4.
+
 ## Restoration notes
 
 The original mode reconstructs the 320×200 RGB565 display. The HD mode
