@@ -1,4 +1,4 @@
-import {distanceRenderer} from './sdf.js';
+import {volumePass} from './sdf.js';
 import {captionPass} from './hd-ink.js';
 import {particleField} from './particles.js';
 import {volume,surface} from './volume.js';
@@ -167,7 +167,7 @@ function pulse(image) {
 export async function secondRenderer(device,image,xm,pixels,sharedDraw,slots) {
   const {length,events}=secondTimeline(image,xm);
   const draw=sharedDraw??await meshRenderer(device,image,pixels,slots);
-  const trace=draw.detail>1?await distanceRenderer(device,image,pixels,draw.maps,true):null;
+  const trace=draw.detail>1?await volumePass(device,image,draw,2):null;
   const fields=trace?null:secondFields(image),initial=trace?null:secondMesh(image,fields,0);
   const field=draw.detail>1?await particleField(device,pixels,new Uint8Array(new Uint32Array(particleKernel(image)).buffer),'pulse',image):null;
   const texture=trace?null:animatedTexture(image,slots,events),items=credits(image,events),particles=field?null:pulse(image);

@@ -1,3 +1,4 @@
+import {volumePass} from './sdf.js';
 import {captionPass} from './hd-ink.js';
 import {buildMeshes,lookAt,visibleFaces} from './geometry.js';
 import {surface} from './volume.js';
@@ -54,7 +55,7 @@ export async function ringRenderer(device,image,xm,pixels,sharedDraw) {
   const {start,length,events}=ringTimeline(image,xm);
   const backdrop=buildMeshes(image,0x54639,sharedDraw?.detail)[0];
   const draw=sharedDraw??await meshRenderer(device,image,pixels);
-  const raycast=draw.detail>1?await juliaPass(device,image,pixels,draw):null;
+  const surfacePass=draw.detail>1?await volumePass(device,image,draw,1):null;
   const font=stashFont(image);
   const captions=[0x54320,0x5437a,0x543d4,0x5442e,0x54488,0x544e2,0x54539].map((pc,i)=>({
     ...caption(image,font,pc),tick:ringTick(events[i+1].tick)
@@ -77,43 +78,16 @@ export async function ringRenderer(device,image,xm,pixels,sharedDraw) {
     const meshes=[backdrop];
     const age=tick-ringTick(events[8].tick);
     const active=n>=events[8].frame;
-    const gpu=active && raycast;
+    const gpu=active && surfacePass;
     if(active && !gpu) meshes.push(julia(image,age));
     const data=draw.segments(meshes,draw.detail>1?{camera:ringCamera(tick)}:visibleFaces(meshes,ringCamera(tick)));
     const encoder=device.createCommandEncoder();
     encoder.clearBuffer(pixels);
     const mask=labels?null:compositeMask(trail);
     draw(encoder,data,ringLight(raw,events),false,gpu?null:mask);
-    if(gpu) raycast(encoder,ringCamera(tick),age,mask);
+    if(gpu) surfacePass(encoder,ringCamera(tick),age,ringLight(raw,events));
     labels?.(encoder,n);
     device.queue.submit([encoder.finish()]);
   }
   return {start,length,project,bounds:[0,events[8].frame,events[9].frame,length]};
-}
-
-// Preserve the original quaternion, XM-driven slice and camera transform.
-async function juliaPass(device,image,pixels,draw) {
-  const view=new DataView(image.buffer,image.byteOffset,image.byteLength);
-  const number=pc=>view.getFloat32(pc,true);
-  const code=await (await fetch(new URL('./julia.wgsl',import.meta.url))).text();
-  const filter=await (await fetch(new URL('./filtered.wgsl',import.meta.url))).text();
-  const module=device.createShaderModule({code:code+'\n'+filter});
-  const pipeline=await device.createComputePipelineAsync({layout:'auto',compute:{module,entryPoint:'julia'}});
-  const slice=device.createBuffer({size:80,usage:GPUBufferUsage.UNIFORM|GPUBufferUsage.COPY_DST});
-  const group=device.createBindGroup({layout:pipeline.getBindGroupLayout(0),
-    entries:[slice,draw.maps,pixels,draw.settings].map((buffer,binding)=>({binding,resource:{buffer}}))});
-  return (encoder,camera,age,mask)=>{
-    device.queue.writeBuffer(slice,0,new Float32Array([
-      ...camera.rows.flatMap((row,i)=>[...row,camera.translation[i]]),
-      ...[0x53c8d,0x53c91,0x53c95,0x53c89].map(number),
-      number(0x54010)+age*number(0x54018),(128/number(0x53eac))**8,
-      number(0x53ecc)/1024,camera.focal
-    ]));
-    const pass=encoder.beginComputePass();
-    pass.setPipeline(pipeline);
-    pass.setBindGroup(0,group);
-    pass.dispatchWorkgroups(200,150);
-    if(mask)draw.composite(pass,mask);
-    pass.end();
-  };
 }

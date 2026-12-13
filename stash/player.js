@@ -62,6 +62,10 @@ async function renderer(xm,xm2) {
   const pixels=highPixels??projector.screen;
   const ripples=await rippleRenderer(device,image,xm,pixels,materials);
   const knots=await knotRenderer(device,image,xm,pixels,materials);
+  // BEGIN JULIA SDF
+  knots.draw.adaptive=new URLSearchParams(location.search).get('julia')!=='mesh';
+  knots.draw.juliaMesh=new URLSearchParams(location.search).get('julia')!=='sdf';
+  // END JULIA SDF
   const petals=await petalRenderer(device,image,xm,pixels,knots.draw);
   const shiva=await shivaRenderer(device,image,xm,pixels,knots.draw,slots);
   const second=await secondRenderer(device,image,xm2,pixels,knots.draw,slots);
@@ -121,7 +125,10 @@ async function renderer(xm,xm2) {
   // A slow frame must not cause a backlog of obsolete music timestamps.
   // Explicit preview seeks still submit every request and acknowledge it.
   let pending=0,lastKey;
-  return (time, order, localFrame) => {
+  return (time, order, localFrame, julia) => {
+    // BEGIN JULIA SDF
+    if(julia){knots.draw.juliaMesh=julia!=='sdf';knots.draw.adaptive=julia==='adaptive';}
+    // END JULIA SDF
     const realtime=localFrame===undefined || localFrame==='preview';
     if(realtime) {
       const key=order+'-'+Math.floor(time*50);
@@ -175,8 +182,11 @@ async function main() {
       // A viewer opened before the scene selector still sends a boolean.
       const scene=event.data.scene??(event.data.knots?1:0);
       try {
-        await draw(n/50,scene,n);
-        parent.postMessage({type:'rendered',frame:n+(event.data.offset??0),scene},location.origin);
+        const start=performance.now();
+        const done=draw(n/50,scene,n,event.data.julia);
+        const submitMs=performance.now()-start;
+        await done;
+        parent.postMessage({type:'rendered',submitMs,frame:n+(event.data.offset??0),scene},location.origin);
       } catch(error) { fail(error); }
     });
     parent.postMessage({type:'ready',gpu:gpuName},location.origin);

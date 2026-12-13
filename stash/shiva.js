@@ -1,4 +1,4 @@
-import {distanceRenderer} from './sdf.js';
+import {volumePass} from './sdf.js';
 import {raster} from './resolution.js';
 import {generateTexture,randomSource} from './textures.js';
 import {sceneTimeline,knotTick} from './knot-time.js';
@@ -92,7 +92,7 @@ export async function shivaRenderer(device,image,xm,pixels,sharedDraw,slots) {
   const timeline=sceneTimeline(image,xm,0x141,0x700);
   const {start,events,length}=timeline;
   const draw=sharedDraw??await meshRenderer(device,image,pixels);
-  const trace=draw.detail>1?await distanceRenderer(device,image,pixels,draw.maps,false):null;
+  const trace=draw.detail>1?await volumePass(device,image,draw,0):null;
   const fields=trace?null:[0x538d2,0x53929,0x539bf].map(pc=>volume(image,pc));
   const backdrop=buildMeshes(image,0x53c30,draw.detail)[0];
   const history=trace?null:borderHistory(backdrop,timeline);

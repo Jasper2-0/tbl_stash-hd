@@ -42,7 +42,7 @@ const params=new URLSearchParams(location.search);
 const hd=params.has('hd')||(document.documentElement.hasAttribute('data-hd')&&!params.has('original'));
 document.documentElement.toggleAttribute('data-hd',hd);
 document.querySelectorAll('nav a')[Number(hd)].setAttribute('aria-current','page');
-import('./stash/player.js?v=13').catch(error=>{
+import('./stash/player.js?v=14').catch(error=>{
   const message='Could not load the player. '+error.message;
   document.querySelector('output').textContent=message;
   if(parent!==window) parent.postMessage({type:'renderer-error',message},location.origin);

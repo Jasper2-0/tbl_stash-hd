@@ -134,6 +134,9 @@ export async function hardwareRenderer(device,pixels,resources,materialUV,addres
       pass.draw(4,count);
     }
     pass.end();
+    finish(encoder,mask);
+  }
+  function finish(encoder,mask) {
     const post=encoder.beginComputePass();
     post.setPipeline(resolve);
     post.setBindGroup(0,output);
@@ -141,5 +144,5 @@ export async function hardwareRenderer(device,pixels,resources,materialUV,addres
     if(mask)composite(post,mask);
     post.end();
   }
-  return Object.assign(draw,resources,{segments:(meshes,scene)=>({meshes,...scene})});
+  return Object.assign(draw,resources,{color,depth,resolve:finish,segments:(meshes,scene)=>({meshes,...scene})});
 }

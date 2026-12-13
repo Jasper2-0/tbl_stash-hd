@@ -13,8 +13,9 @@ directory with `python3 -m http.server 8000` and open http://localhost:8000/.
 
 The original mode reconstructs the 320×200 RGB565 display. The HD mode
 renders at 1600×1200 and generates 2048² materials on the GPU. It uses
-implicit surfaces for the morphs, a quaternion distance estimator for Julia
-and denser parametric meshes for the knots and petals. The poster shows
+GPU marching cubes for the morphs and denser parametric meshes for the
+knots and petals. Inspired by Nix’s original on-demand sampling, the Julia
+renderer skips empty regions while retaining 256 cells per axis at the surface. The poster shows
 frame 903 of the HD Shiva sequence.
 
 The player reads the original Stash container to recover scene and texture
