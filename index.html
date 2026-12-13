@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en" data-hd>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>stash — The Black Lotus (1997) · HD remaster</title>
+<meta name="description" content="Play The Black Lotus’s 1997 64K intro Stash in WebGPU, with the original XM music and a choice of HD or original graphics.">
+<meta property="og:title" content="stash — The Black Lotus · HD remaster">
+<meta property="og:image" content="https://jasper2-0.github.io/tbl_stash-hd/stash/poster.jpg">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#07060b;color:#f4efff;font:14px/1.55 ui-monospace,SFMono-Regular,Menlo,monospace}
+main{height:100dvh;display:grid;place-items:center}
+canvas{width:min(100vw,133.333dvh);height:min(75vw,100dvh)}
+section:not([hidden]){position:fixed;inset:0;display:grid;justify-items:center;align-content:safe center;text-align:center;padding:24px;overflow:auto;background:radial-gradient(ellipse at center,#090611ee,#090611a8 50%,#09061144),linear-gradient(#08061188,transparent,#080611aa),url(stash/poster.jpg) center/cover}
+h1{font-size:clamp(54px,12vw,124px);letter-spacing:-.05em;line-height:.95;margin:0;font-weight:600}
+.by{font-size:clamp(16px,3vw,24px);letter-spacing:.28em;color:#c7afff;margin:6px 0 14px}
+p{margin:3px 0;color:#c7bfd4;max-width:60ch;text-wrap:balance}
+b{color:#fff;font-weight:500}
+button{color:inherit;background:#100b1b66;border:1px solid #aa91cc;border-radius:3px;padding:11px 30px;cursor:pointer;font:inherit;letter-spacing:.16em;text-transform:uppercase;margin-top:24px}
+button:disabled{opacity:.55;cursor:wait}
+nav{margin:14px 0 6px}
+a{color:#cac1da;text-underline-offset:4px}a[aria-current],button:hover,a:hover{color:#9df2dd;border-color:currentColor}
+a[aria-current]{text-decoration:none}
+small,output{font-size:12px;color:#c2b9d1}
+output{min-height:1.55em;margin:12px 0;max-width:80vw;overflow-wrap:anywhere}
+kbd{color:white}
+@media(max-height:520px){h1{font-size:46px}.by,button,nav,output{margin:5px 0}section:not([hidden]){padding:10px;font-size:12px}}
+</style>
+<main><canvas width="1600" height="1200"></canvas>
+<section>
+<h1>stash</h1><div class="by">the black lotus</div>
+<p>64k intro · 1997 · WebGPU restoration</p>
+<p>code <b>Jace, Nix, Balance</b> · graphics <b>Danny, Sjaak/Trepaan</b> · music <b>Probe</b></p>
+<button disabled>loading…</button>
+<nav aria-label="Edition"><a href="?original">original</a> · <a href="?hd">HD remaster</a></nav>
+<small><kbd>space</kbd> start / pause · <kbd>f</kbd> fullscreen · <kbd>esc</kbd> stop</small>
+<output>Loading player…</output>
+<small><a href="https://github.com/Jasper2-0/tbl_stash-hd">source and restoration notes</a></small>
+</section></main>
+<script type="module">
+const params=new URLSearchParams(location.search);
+const hd=params.has('hd')||(document.documentElement.hasAttribute('data-hd')&&!params.has('original'));
+document.documentElement.toggleAttribute('data-hd',hd);
+document.querySelectorAll('nav a')[Number(hd)].setAttribute('aria-current','page');
+import('./stash/player.js?v=13').catch(error=>{
+  const message='Could not load the player. '+error.message;
+  document.querySelector('output').textContent=message;
+  if(parent!==window) parent.postMessage({type:'renderer-error',message},location.origin);
+});
+</script>
+</html>
