@@ -11,7 +11,7 @@ directory with `python3 -m http.server 8000` and open http://localhost:8000/.
 
 ## 64K HD edition
 
-[Download the ZIP](https://jasper2-0.github.io/tbl_stash-hd/out/tbl_stash-hd-64k.zip)
+[Download the ZIP](https://jasper2-0.github.io/tbl_stash-hd/out/tbl_stash-hd-64k.zip?v=2)
 and extract it. Serve the folder on localhost using the command above.
 The self-contained HTML includes the HD graphics and synthesizes both XM
 tracks at startup. The ZIP also includes instructions and license notices.
@@ -35,7 +35,7 @@ Part of the [demoscene restoration project](https://github.com/Jasper2-0/demosce
 
 ## Credits and licensing
 
-Restoration code © 2026 Jasper Schelling, [GPL-2.0-only](LICENSE).
+Restoration code © 2026 Coat / Solar, [GPL-2.0-only](LICENSE).
 The XM replay component retains the [FT2 clone BSD notice](LICENSES/BSD-3-Clause-ft2-clone.txt).
 
 The original production, music, graphics and rendered artwork remain

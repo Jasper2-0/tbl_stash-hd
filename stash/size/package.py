@@ -23,7 +23,7 @@ and licenses. Packed with datatrash/Mashi 0.1.4.
 
 Code by Jace, Nix and Balance. Graphics by Danny and Sjaak/Trepaan.
 Music by Probe. Original production and assets © The Black Lotus and
-their respective creators. Restoration © 2026 Jasper Schelling, GPL-2.0-only.
+their respective creators. Restoration © 2026 Coat / Solar, GPL-2.0-only.
 FT2 replay © 2016–2026 Olav Sørensen, BSD-3-Clause.
 
 Source and restoration notes
